@@ -1,0 +1,18 @@
+[package]
+name = "sqlite-recover"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Python bindings for SQLite's recovery extension (the engine behind the sqlite3 shell's .recover)"
+repository = "https://github.com/nielstron/sqlite-recover"
+publish = false
+
+[lib]
+name = "_sqlite_recover"
+crate-type = ["cdylib"]
+
+[dependencies]
+pyo3 = { version = "0.30", features = ["abi3-py310"] }
+
+[build-dependencies]
+cc = "1"

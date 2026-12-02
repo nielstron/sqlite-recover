@@ -1,0 +1,27 @@
+[build-system]
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
+
+[project]
+name = "sqlite-recover"
+description = "Recover data from corrupt SQLite databases from Python, using SQLite's own recovery extension (the engine behind the shell's .recover)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{ name = "Niels Mündler" }]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Rust",
+    "Topic :: Database",
+]
+dynamic = ["version"]
+
+[project.urls]
+Repository = "https://github.com/nielstron/sqlite-recover"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.maturin]
+python-source = "python"
+module-name = "sqlite_recover._sqlite_recover"
