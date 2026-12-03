@@ -37,9 +37,5 @@ Wheels are built with [maturin](https://www.maturin.rs/). The SQLite amalgamatio
 sources (SQLite 3.54.1, public domain) are vendored in `vendor/sqlite`.
 
 ```bash
-uv venv && uv pip install maturin pytest && .venv/bin/maturin develop --release && .venv/bin/pytest
+uv venv && uv pip install maturin && .venv/bin/maturin develop --release
 ```
-
-## License
-
-MIT for the binding code; SQLite itself is in the public domain (`vendor/sqlite/LICENSE.md`).
