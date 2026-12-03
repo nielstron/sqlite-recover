@@ -19,7 +19,7 @@ struct Sqlite3Recover {
 }
 
 const SQLITE_OK: c_int = 0;
-const SQLITE_OPEN_READWRITE: c_int = 0x02;
+const SQLITE_OPEN_READONLY: c_int = 0x01;
 const SQLITE_OPEN_URI: c_int = 0x40;
 const SQLITE_RECOVER_LOST_AND_FOUND: c_int = 1;
 const SQLITE_RECOVER_FREELIST_CORRUPT: c_int = 2;
@@ -65,7 +65,7 @@ fn run_recover(src: &CString, dst: &CString, mut opts: Options) -> Result<(), St
         let rc = sqlite3_open_v2(
             src.as_ptr(),
             &mut db,
-            SQLITE_OPEN_READWRITE | SQLITE_OPEN_URI,
+            SQLITE_OPEN_READONLY | SQLITE_OPEN_URI,
             std::ptr::null(),
         );
         if rc != SQLITE_OK {

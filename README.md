@@ -25,7 +25,9 @@ The GIL is released while recovery runs.
 
 ## Caveats
 
-- The source is opened read-write, so a hot journal or WAL next to it gets applied. Work on a copy.
+- The source is opened read-only and never written. Rows still in a WAL next to it are recovered without
+  checkpointing it; reading the WAL needs a `-shm` file, which SQLite creates, so the directory must be
+  writable. A source with a hot rollback journal cannot be opened read-only: recover a copy without it.
 - The package compiles its own SQLite (`sqlite_recover.sqlite_version`), separate from the one Python's
   `sqlite3` module uses. Never point it at a database that is open in the same process through another
   SQLite library: POSIX locks belong to the process, so closing this library's handle drops the other

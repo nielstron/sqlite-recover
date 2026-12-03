@@ -83,3 +83,29 @@ def test_refuses_existing_destination(tmp_path):
     dst.write_bytes(b"")
     with pytest.raises(FileExistsError):
         recover(src, dst)
+
+
+def test_source_is_only_read(tmp_path):
+    """The source is opened read-only: rows still in the WAL are recovered, and the WAL is
+    not checkpointed into the database file on close, so both stay byte-identical. (Reading
+    a WAL needs a -shm file, which SQLite creates next to the database.)"""
+    src_dir = tmp_path / "src"
+    src_dir.mkdir()
+    src = src_dir / "src.db"
+    make_db(src, 100, index=False)
+    c = sqlite3.connect(src)
+    c.execute("pragma journal_mode=wal")
+    c.execute("pragma wal_autocheckpoint=0")
+    c.executemany("insert into t(v) values (?)", (("in the wal",),) * 50)
+    c.commit()
+    # Copy main file and WAL, as a crash would leave them: no checkpoint, no -shm.
+    copy = tmp_path / "ro"
+    copy.mkdir()
+    for suffix in ("", "-wal"):
+        (copy / f"src.db{suffix}").write_bytes((src_dir / f"src.db{suffix}").read_bytes())
+    c.close()
+    files = sorted(copy.iterdir())
+    before = {p: p.read_bytes() for p in files}
+    recover(str(copy / "src.db"), tmp_path / "out.db")
+    assert len(rows(tmp_path / "out.db")) == 150
+    assert {p: p.read_bytes() for p in files} == before
