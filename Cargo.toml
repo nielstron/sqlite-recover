@@ -1,6 +1,6 @@
 [package]
 name = "sqlite-recover"
-version = "0.1.1"
+version = "0.1.0"
 edition = "2024"
 license = "MIT"
 description = "Python bindings for SQLite's recovery extension (the engine behind the sqlite3 shell's .recover)"
