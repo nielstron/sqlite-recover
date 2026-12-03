@@ -25,7 +25,16 @@ The GIL is released while recovery runs.
 
 ## Caveats
 
-- The source is opened read-write, so a hot journal or WAL next to it gets applied. Work on a copy.
+- The source is opened read-write, with URI filenames enabled. Like any SQLite connection, it applies a hot
+  journal next to the source and, on close, checkpoints a WAL into the database file and deletes it. To
+  leave the source untouched, pass a URI or work on a copy:
+
+  | source | WAL rows recovered | source files |
+  |---|---|---|
+  | `"corrupt.db"` | yes | the WAL is merged into the file and deleted |
+  | `"file:corrupt.db?mode=ro"` | yes | unchanged; SQLite creates a `-shm` file, so the directory must be writable |
+  | `"file:corrupt.db?immutable=1"` | no, the WAL is ignored | unchanged, no locking; only for files nothing else writes to |
+
 - The package compiles its own SQLite (`sqlite_recover.sqlite_version`), separate from the one Python's
   `sqlite3` module uses. Never point it at a database that is open in the same process through another
   SQLite library: POSIX locks belong to the process, so closing this library's handle drops the other

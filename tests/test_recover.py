@@ -83,3 +83,36 @@ def test_refuses_existing_destination(tmp_path):
     dst.write_bytes(b"")
     with pytest.raises(FileExistsError):
         recover(src, dst)
+
+
+@pytest.mark.parametrize(
+    "query, recovered, untouched",
+    [
+        (None, 150, False),  # read-write: the WAL is checkpointed into the file and deleted
+        ("mode=ro", 150, True),  # read-only: the WAL is read, the files stay as they are
+        ("immutable=1", 100, True),  # immutable: the WAL is ignored
+    ],
+)
+def test_source_access_modes(tmp_path, query, recovered, untouched):
+    """What the README promises about how the source is opened."""
+    src = tmp_path / "src.db"
+    make_db(src, 100, index=False)
+    c = sqlite3.connect(src)
+    c.execute("pragma journal_mode=wal")
+    c.execute("pragma wal_autocheckpoint=0")
+    c.executemany("insert into t(v) values (?)", (("in the wal",),) * 50)
+    c.commit()
+    # A copy of main file and WAL, as a crash leaves them: not checkpointed.
+    copy = tmp_path / "copy"
+    copy.mkdir()
+    for suffix in ("", "-wal"):
+        (copy / f"src.db{suffix}").write_bytes((tmp_path / f"src.db{suffix}").read_bytes())
+    c.close()
+    before = {p.name: p.read_bytes() for p in copy.iterdir()}
+
+    source = copy / "src.db"
+    recover(f"{source.as_uri()}?{query}" if query else str(source), tmp_path / "out.db")
+
+    assert len(rows(tmp_path / "out.db")) == recovered
+    after = {p.name: p.read_bytes() for p in copy.iterdir()}
+    assert all(after.get(name) == data for name, data in before.items()) == untouched
